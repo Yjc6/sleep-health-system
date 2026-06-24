@@ -1,0 +1,26 @@
+/* 睡眠健康管理系统 - 自定义样式 */
+body {
+    min-height: 100vh;
+    background: #f8f9fa;
+}
+.jumbotron {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.navbar-brand i {
+    margin-right: 8px;
+}
+.article-content {
+    font-size: 16px;
+    line-height: 1.8;
+}
+.article-content img {
+    max-width: 100%;
+    height: auto;
+}
+.card {
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}

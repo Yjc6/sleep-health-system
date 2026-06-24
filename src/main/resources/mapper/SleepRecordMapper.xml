@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sleep.helper.mapper.SleepRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.sleep.helper.entity.SleepRecord">
+        <id column="record_id" property="recordId"/>
+        <result column="user_id" property="userId"/>
+        <result column="sleep_date" property="sleepDate"/>
+        <result column="sleep_time" property="sleepTime"/>
+        <result column="wake_time" property="wakeTime"/>
+        <result column="duration" property="duration"/>
+        <result column="quality" property="quality"/>
+        <result column="factors" property="factors"/>
+        <result column="remark" property="remark"/>
+        <result column="is_standard" property="isStandard"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        record_id, user_id, sleep_date, sleep_time, wake_time,
+        duration, quality, factors, remark, is_standard,
+        create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.sleep.helper.entity.SleepRecord"
+            useGeneratedKeys="true" keyProperty="recordId">
+        INSERT INTO sleep_record
+        (user_id, sleep_date, sleep_time, wake_time, duration,
+         quality, factors, remark, is_standard, create_time)
+        VALUES
+        (#{userId}, #{sleepDate}, #{sleepTime}, #{wakeTime}, #{duration},
+         #{quality}, #{factors}, #{remark}, #{isStandard}, #{createTime})
+    </insert>
+
+    <update id="updateById" parameterType="com.sleep.helper.entity.SleepRecord">
+        UPDATE sleep_record
+        <set>
+            <if test="sleepTime != null">sleep_time = #{sleepTime},</if>
+            <if test="wakeTime != null">wake_time = #{wakeTime},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="quality != null">quality = #{quality},</if>
+            <if test="factors != null">factors = #{factors},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="isStandard != null">is_standard = #{isStandard},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE record_id = #{recordId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sleep_record WHERE record_id = #{recordId}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sleep_record WHERE record_id = #{recordId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sleep_record
+        WHERE user_id = #{userId}
+        ORDER BY sleep_date DESC
+    </select>
+
+    <select id="selectByDateRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sleep_record
+        WHERE user_id = #{userId}
+          AND sleep_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY sleep_date DESC
+    </select>
+
+    <select id="selectByUserIdAndDate" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sleep_record
+        WHERE user_id = #{userId} AND sleep_date = #{sleepDate}
+    </select>
+
+    <select id="selectAvgDuration" resultType="java.lang.Double">
+        SELECT AVG(duration)
+        FROM sleep_record
+        WHERE user_id = #{userId}
+          AND sleep_date BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+    <select id="selectStandardDays" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM sleep_record
+        WHERE user_id = #{userId}
+          AND sleep_date BETWEEN #{startDate} AND #{endDate}
+          AND is_standard = 1
+    </select>
+
+    <select id="selectCountByDateRange" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM sleep_record
+        WHERE user_id = #{userId}
+          AND sleep_date BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+</mapper>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sleep.helper.mapper.MessageMapper">
+
+    <resultMap id="BaseResultMap" type="com.sleep.helper.entity.Message">
+        <id column="msg_id" property="msgId"/>
+        <result column="user_id" property="userId"/>
+        <result column="content" property="content"/>
+        <result column="msg_time" property="msgTime"/>
+        <result column="reply" property="reply"/>
+        <result column="reply_time" property="replyTime"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        msg_id, user_id, content, msg_time, reply, reply_time, status
+    </sql>
+
+    <insert id="insert" parameterType="com.sleep.helper.entity.Message"
+            useGeneratedKeys="true" keyProperty="msgId">
+        INSERT INTO user_message (user_id, content, msg_time, status)
+        VALUES (#{userId}, #{content}, #{msgTime}, #{status})
+    </insert>
+
+    <update id="updateReply">
+        UPDATE user_message
+        SET reply = #{reply}, reply_time = #{replyTime}, status = 1
+        WHERE msg_id = #{msgId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM user_message WHERE msg_id = #{msgId}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_message WHERE msg_id = #{msgId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_message WHERE user_id = #{userId}
+        ORDER BY msg_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_message ORDER BY msg_time DESC
+    </select>
+
+    <select id="selectByKeyword" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_message
+        WHERE content LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY msg_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>睡眠记录 - 睡眠健康管理系统</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/sleep-helper/"><i class="fas fa-moon"></i> 睡眠健康管理</a>
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/">首页</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/sleep-helper/record/list">睡眠记录</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/stat/index">睡眠统计</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/music/list">助眠音乐</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/article/list">睡眠科普</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/plan/index">睡眠计划</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/message/list">留言交流</a></li>
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/logout"><i class="fas fa-sign-out-alt"></i> 退出</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="fas fa-bed text-primary"></i> 睡眠记录</h3>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+            <i class="fas fa-plus"></i> 添加记录
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>日期</th>
+                    <th>入睡时间</th>
+                    <th>起床时间</th>
+                    <th>睡眠时长(h)</th>
+                    <th>质量(1-5)</th>
+                    <th>是否达标</th>
+                    <th>备注</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${recordList}">
+                    <td th:text="${#dates.format(r.createTime, 'MM-dd')}"></td>
+                    <td th:text="${r.sleepTime}"></td>
+                    <td th:text="${r.wakeTime}"></td>
+                    <td th:text="${r.duration}"></td>
+                    <td>
+                        <span th:each="i : ${#numbers.sequence(1, r.quality)}" class="text-warning">★</span>
+                        <span th:each="i : ${#numbers.sequence(1, 5 - r.quality)}" class="text-muted">★</span>
+                    </td>
+                    <td>
+                        <span th:if="${r.isStandard == 1}" class="badge bg-success">达标</span>
+                        <span th:if="${r.isStandard != 1}" class="badge bg-warning">未达标</span>
+                    </td>
+                    <td th:text="${r.remark}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></td>
+                    <td>
+                        <button class="btn btn-sm btn-info edit-btn" th:attr="data-id=${r.recordId}"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-danger del-btn" th:attr="data-id=${r.recordId}"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recordList)}">
+                    <td colspan="8" class="text-center text-muted">暂无记录，点击右上角添加</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 添加/编辑弹窗 -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalTitle"><i class="fas fa-bed"></i> 添加睡眠记录</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editId">
+                <div class="mb-3">
+                    <label class="form-label">入睡时间</label>
+                    <input type="time" id="sleepTime" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">起床时间</label>
+                    <input type="time" id="wakeTime" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">睡眠质量 (1-5)</label>
+                    <input type="range" id="quality" class="form-range" min="1" max="5" value="3">
+                    <div class="text-center"><span id="qualityVal">3</span> 分</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">备注</label>
+                    <textarea id="remark" class="form-control" rows="3" placeholder="可填写心情、梦境等..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button class="btn btn-primary" id="saveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<script>
+var ctx = '/sleep-helper';
+
+$('#quality').on('input', function() { $('#qualityVal').text(this.value); });
+
+$('#saveBtn').click(function() {
+    var data = {
+        sleepTime: $('#sleepTime').val(),
+        wakeTime: $('#wakeTime').val(),
+        quality: parseInt($('#quality').val()),
+        remark: $('#remark').val()
+    };
+    var id = $('#editId').val();
+    var url = id ? ctx + '/record/update' : ctx + '/record/add';
+    if (id) data.recordId = parseInt(id);
+    $.ajax({
+        url: url, type: 'POST', contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(res) {
+            if (res.code === 200) location.reload();
+            else alert(res.msg);
+        }
+    });
+});
+
+$('.edit-btn').click(function() {
+    var id = $(this).data('id');
+    $.get(ctx + '/record/detail/' + id, function(res) {
+        if (res.code === 200) {
+            var r = res.data;
+            $('#editId').val(r.recordId);
+            $('#sleepTime').val(r.sleepTime);
+            $('#wakeTime').val(r.wakeTime);
+            $('#quality').val(r.quality);
+            $('#qualityVal').text(r.quality);
+            $('#remark').val(r.remark);
+            $('#modalTitle').html('<i class="fas fa-edit"></i> 编辑睡眠记录');
+            $('#addModal').modal('show');
+        }
+    });
+});
+
+$('.del-btn').click(function() {
+    if (!confirm('确定删除该记录吗？')) return;
+    var id = $(this).data('id');
+    $.post(ctx + '/record/delete/' + id, function(res) {
+        if (res.code === 200) location.reload();
+        else alert(res.msg);
+    });
+});
+
+$('#addModal').on('hidden.bs.modal', function() {
+    $('#editId').val('');
+    $('#sleepTime').val('');
+    $('#wakeTime').val('');
+    $('#quality').val(3);
+    $('#qualityVal').text(3);
+    $('#remark').val('');
+    $('#modalTitle').html('<i class="fas fa-bed"></i> 添加睡眠记录');
+});
+</script>
+</body>
+</html>

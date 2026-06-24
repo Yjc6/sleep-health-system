@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>睡眠计划 - 睡眠健康管理系统</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/sleep-helper/"><i class="fas fa-moon"></i> 睡眠健康管理</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/">首页</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/record/list">睡眠记录</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/stat/index">睡眠统计</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/music/list">助眠音乐</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/article/list">睡眠科普</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/sleep-helper/plan/index">睡眠计划</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/message/list">留言交流</a></li>
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/logout"><i class="fas fa-sign-out-alt"></i></a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h3><i class="fas fa-calendar-check text-danger"></i> 睡眠计划</h3>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-danger text-white"><h5 class="mb-0">当前计划</h5></div>
+                <div class="card-body">
+                    <form id="planForm">
+                        <div class="mb-3">
+                            <label class="form-label">目标入睡时间</label>
+                            <input type="time" id="targetSleepTime" class="form-control" th:value="${plan?.targetSleepTime}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">目标起床时间</label>
+                            <input type="time" id="targetWakeTime" class="form-control" th:value="${plan?.targetWakeTime}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">目标睡眠时长 (小时)</label>
+                            <input type="number" id="targetDuration" class="form-control" step="0.1" th:value="${plan?.targetDuration}" value="8.0">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">备注</label>
+                            <textarea id="remark" class="form-control" rows="2" th:text="${plan?.remark}"></textarea>
+                        </div>
+                        <button type="button" id="savePlanBtn" class="btn btn-danger w-100">保存计划</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-secondary text-white"><h5 class="mb-0">历史计划</h5></div>
+                <div class="card-body">
+                    <table class="table table-sm" th:if="${!#lists.isEmpty(historyList)}">
+                        <thead><tr><th>入睡</th><th>起床</th><th>时长(h)</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody>
+                        <tr th:each="h : ${historyList}">
+                            <td th:text="${h.targetSleepTime}"></td>
+                            <td th:text="${h.targetWakeTime}"></td>
+                            <td th:text="${h.targetDuration}"></td>
+                            <td>
+                                <span th:if="${h.status == 1}" class="badge bg-success">执行中</span>
+                                <span th:if="${h.status != 1}" class="badge bg-secondary">已结束</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-danger del-plan-btn" th:attr="data-id=${h.planId}"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-muted text-center" th:if="${#lists.isEmpty(historyList)}">暂无历史计划</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<script>
+$('#savePlanBtn').click(function() {
+    var data = {
+        targetSleepTime: $('#targetSleepTime').val(),
+        targetWakeTime: $('#targetWakeTime').val(),
+        targetDuration: parseFloat($('#targetDuration').val()),
+        remark: $('#remark').val()
+    };
+    $.ajax({
+        url: '/sleep-helper/plan/save', type: 'POST', contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(res) {
+            if (res.code === 200) location.reload();
+            else alert(res.msg);
+        }
+    });
+});
+$('.del-plan-btn').click(function() {
+    if (!confirm('确定删除？')) return;
+    $.post('/sleep-helper/plan/delete/' + $(this).data('id'), function(res) {
+        if (res.code === 200) location.reload();
+        else alert(res.msg);
+    });
+});
+</script>
+</body>
+</html>

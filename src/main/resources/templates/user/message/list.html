@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留言交流 - 睡眠健康管理系统</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/sleep-helper/"><i class="fas fa-moon"></i> 睡眠健康管理</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/">首页</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/record/list">睡眠记录</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/stat/index">睡眠统计</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/music/list">助眠音乐</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/article/list">睡眠科普</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/plan/index">睡眠计划</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/sleep-helper/message/list">留言交流</a></li>
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/logout"><i class="fas fa-sign-out-alt"></i></a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h3><i class="fas fa-comments text-secondary"></i> 留言交流</h3>
+
+    <!-- 发布留言 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form id="msgForm">
+                <div class="mb-2">
+                    <textarea id="msgContent" class="form-control" rows="3" placeholder="分享你的睡眠心得或疑问..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> 发布留言</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 我的留言 -->
+    <div class="card mb-4">
+        <div class="card-header"><h5 class="mb-0">我的留言</h5></div>
+        <div class="card-body">
+            <div class="list-group" th:each="m : ${myMessages}">
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <small class="text-muted" th:text="${#dates.format(m.msgTime, 'yyyy-MM-dd HH:mm')}"></small>
+                        <button class="btn btn-sm btn-outline-danger del-btn" th:attr="data-id=${m.msgId}"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <p class="mb-1" th:text="${m.content}"></p>
+                    <div th:if="${m.reply}" class="ms-3 p-2 bg-light rounded">
+                        <small class="text-success"><strong>管理员回复：</strong><span th:text="${m.reply}"></span></small>
+                        <br><small class="text-muted" th:text="${m.replyTime}"></small>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center text-muted" th:if="${#lists.isEmpty(myMessages)}">暂无留言</p>
+        </div>
+    </div>
+
+    <!-- 全部留言 -->
+    <div class="card">
+        <div class="card-header"><h5 class="mb-0">全部留言</h5></div>
+        <div class="card-body">
+            <div class="list-group" th:each="m : ${allMessages}">
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <small class="text-muted" th:text="${#dates.format(m.msgTime, 'yyyy-MM-dd HH:mm')}"></small>
+                        <small class="text-primary" th:text="${m.username} + ' 说：'"></small>
+                    </div>
+                    <p class="mb-0" th:text="${m.content}"></p>
+                </div>
+            </div>
+            <p class="text-center text-muted" th:if="${#lists.isEmpty(allMessages)}">暂无留言</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<script>
+$('#msgForm').submit(function(e) {
+    e.preventDefault();
+    var content = $('#msgContent').val().trim();
+    if (!content) { alert('请输入内容'); return; }
+    $.post('/sleep-helper/message/add', { content: content }, function(res) {
+        if (res.code === 200) location.reload();
+        else alert(res.msg);
+    });
+});
+$('.del-btn').click(function() {
+    if (!confirm('确定删除？')) return;
+    $.post('/sleep-helper/message/delete/' + $(this).data('id'), function(res) {
+        if (res.code === 200) location.reload();
+        else alert(res.msg);
+    });
+});
+</script>
+</body>
+</html>

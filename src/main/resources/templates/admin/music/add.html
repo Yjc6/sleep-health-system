@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${music != null ? '编辑音乐' : '添加音乐'} + ' - 管理后台'"></title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/sleep-helper/admin/index"><i class="fas fa-shield-alt text-danger"></i> 管理后台</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/admin/music/list">返回列表</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0" th:text="${music != null ? '编辑音乐' : '添加音乐'}"></h5>
+            </div>
+            <div class="card-body">
+                <div id="alert" class="alert alert-danger d-none"></div>
+                <form id="musicForm">
+                    <input type="hidden" name="musicId" th:value="${music?.musicId}">
+                    <div class="mb-3">
+                        <label class="form-label">标题 *</label>
+                        <input type="text" name="title" class="form-control" required th:value="${music?.title}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">分类</label>
+                        <select name="category" class="form-control">
+                            <option value="白噪音" th:selected="${music?.category == '白噪音'}">白噪音</option>
+                            <option value="自然音" th:selected="${music?.category == '自然音'}">自然音</option>
+                            <option value="轻音乐" th:selected="${music?.category == '轻音乐'}">轻音乐</option>
+                            <option value="冥想" th:selected="${music?.category == '冥想'}">冥想</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">作者</label>
+                        <input type="text" name="artist" class="form-control" th:value="${music?.artist}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">音频文件地址</label>
+                        <input type="text" name="audioUrl" class="form-control" th:value="${music?.audioUrl}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">封面图片地址</label>
+                        <input type="text" name="coverUrl" class="form-control" th:value="${music?.coverUrl}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">描述</label>
+                        <textarea name="description" class="form-control" rows="3" th:text="${music?.description}"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">保存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<script>
+$('#musicForm').submit(function(e) {
+    e.preventDefault();
+    $.post('/sleep-helper/admin/music/save', $(this).serialize(), function(res) {
+        if (res.code === 200) {
+            window.location.href = '/sleep-helper/admin/music/list';
+        } else {
+            $('#alert').removeClass('d-none').text(res.msg);
+        }
+    });
+});
+</script>
+</body>
+</html>

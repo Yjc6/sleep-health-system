@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sleep.helper.mapper.PlanMapper">
+
+    <resultMap id="BaseResultMap" type="com.sleep.helper.entity.SleepPlan">
+        <id column="plan_id" property="planId"/>
+        <result column="user_id" property="userId"/>
+        <result column="plan_sleep_time" property="planSleepTime"/>
+        <result column="plan_wake_time" property="planWakeTime"/>
+        <result column="target_duration" property="targetDuration"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        plan_id, user_id, plan_sleep_time, plan_wake_time, target_duration,
+        start_date, end_date, status, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.sleep.helper.entity.SleepPlan"
+            useGeneratedKeys="true" keyProperty="planId">
+        INSERT INTO sleep_plan
+        (user_id, plan_sleep_time, plan_wake_time, target_duration,
+         start_date, end_date, status, create_time)
+        VALUES
+        (#{userId}, #{planSleepTime}, #{planWakeTime}, #{targetDuration},
+         #{startDate}, #{endDate}, #{status}, #{createTime})
+    </insert>
+
+    <update id="updateById" parameterType="com.sleep.helper.entity.SleepPlan">
+        UPDATE sleep_plan
+        <set>
+            <if test="planSleepTime != null">plan_sleep_time = #{planSleepTime},</if>
+            <if test="planWakeTime != null">plan_wake_time = #{planWakeTime},</if>
+            <if test="targetDuration != null">target_duration = #{targetDuration},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE plan_id = #{planId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sleep_plan WHERE plan_id = #{planId}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sleep_plan WHERE plan_id = #{planId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sleep_plan WHERE user_id = #{userId} AND status = 1 LIMIT 1
+    </select>
+
+    <select id="selectAllByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sleep_plan WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人信息 - 睡眠健康管理系统</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/sleep-helper/"><i class="fas fa-moon"></i> 睡眠健康管理</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/">首页</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/record/list">睡眠记录</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/stat/index">睡眠统计</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/music/list">助眠音乐</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/article/list">睡眠科普</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/plan/index">睡眠计划</a></li>
+                <li class="nav-item"><a class="nav-link" href="/sleep-helper/message/list">留言交流</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <ul class="nav nav-tabs" id="profileTab">
+                <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#info">基本信息</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#password">修改密码</a></li>
+            </ul>
+            <div class="tab-content mt-3">
+                <div class="tab-pane fade show active" id="info">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="infoAlert" class="alert alert-danger d-none"></div>
+                            <form id="infoForm">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">用户名</label>
+                                        <input class="form-control" th:value="${user.username}" disabled>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">昵称</label>
+                                        <input type="text" name="nickname" class="form-control" th:value="${user.nickname}">
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">性别</label>
+                                        <select name="sex" class="form-control">
+                                            <option value="">请选择</option>
+                                            <option value="男" th:selected="${user.sex == '男'}">男</option>
+                                            <option value="女" th:selected="${user.sex == '女'}">女</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">年龄</label>
+                                        <input type="number" name="age" class="form-control" th:value="${user.age}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">目标睡眠(h)</label>
+                                        <input type="text" name="targetSleep" class="form-control" th:value="${user.targetSleep}">
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">身高(cm)</label>
+                                        <input type="text" name="height" class="form-control" th:value="${user.height}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">体重(kg)</label>
+                                        <input type="text" name="weight" class="form-control" th:value="${user.weight}">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">保存修改</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="password">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="pwdAlert" class="alert alert-danger d-none"></div>
+                            <form id="pwdForm">
+                                <div class="mb-3">
+                                    <label class="form-label">原密码</label>
+                                    <input type="password" name="oldPassword" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">新密码</label>
+                                    <input type="password" name="newPassword" class="form-control" required minlength="6">
+                                </div>
+                                <button type="submit" class="btn btn-warning">修改密码</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<script>
+$('#infoForm').submit(function(e) {
+    e.preventDefault();
+    $.post('/sleep-helper/profile/update', $(this).serialize(), function(res) {
+        if (res.code === 200) location.reload();
+        else $('#infoAlert').removeClass('d-none').text(res.msg);
+    });
+});
+$('#pwdForm').submit(function(e) {
+    e.preventDefault();
+    $.post('/sleep-helper/profile/updatePassword', $(this).serialize(), function(res) {
+        if (res.code === 200) { alert('密码修改成功'); location.reload(); }
+        else $('#pwdAlert').removeClass('d-none').text(res.msg);
+    });
+});
+</script>
+</body>
+</html>
